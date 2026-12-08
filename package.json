@@ -1,0 +1,80 @@
+{
+  "name": "pomo-widget",
+  "version": "1.0.0",
+  "author": "Pomo Widget",
+  "description": "Minimalist frosted-glass desktop Pomodoro widget for Windows",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "generate:icons": "node scripts/generate-icons.mjs",
+    "build:electron": "node ./node_modules/typescript/bin/tsc -p tsconfig.node.json",
+    "dev:vite": "node ./node_modules/vite/bin/vite.js --port 5173 --strictPort",
+    "dev:electron": "node ./node_modules/wait-on/bin/wait-on http://localhost:5173 && node ./node_modules/cross-env/src/bin/cross-env.js VITE_DEV_SERVER_URL=http://localhost:5173 node ./node_modules/electron/cli.js .",
+    "dev": "npm run build:electron && node ./node_modules/concurrently/dist/bin/concurrently.js -k -n vite,electron -c cyan,magenta \"npm:dev:vite\" \"npm:dev:electron\"",
+    "typecheck": "node ./node_modules/typescript/bin/tsc --noEmit && node ./node_modules/typescript/bin/tsc -p tsconfig.node.json --noEmit",
+    "build": "node ./node_modules/vite/bin/vite.js build && npm run build:electron",
+    "build:win": "npm run build && node ./node_modules/electron-builder/cli.js --win nsis"
+  },
+  "dependencies": {
+    "lucide-react": "^0.469.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "cross-env": "^7.0.3",
+    "electron": "^33.3.1",
+    "electron-builder": "^25.1.8",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7",
+    "wait-on": "^8.0.2"
+  },
+  "build": {
+    "appId": "com.pomodoro.widget",
+    "productName": "Pomo Widget",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build/icon.png",
+        "to": "icon.png"
+      },
+      {
+        "from": "build/tray-icon.png",
+        "to": "tray-icon.png"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Pomo Widget",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    }
+  }
+}
